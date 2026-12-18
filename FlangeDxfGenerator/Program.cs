@@ -1,12 +1,10 @@
-﻿using netDxf;
-
+﻿
 namespace FlangeDxfGenerator
 {
     internal class Program
     {
         static void Main(string[] args)
         {
-            //Console.WriteLine("Hello, World!");
             FlangeSpec flangeSpec = new();
             flangeSpec.OutsideDiameter = 9.0;
             flangeSpec.BoltCircleDiameter = 7.5;
@@ -16,16 +14,22 @@ namespace FlangeDxfGenerator
             flangeSpec.BoreDiameter = 4.57;
 
             Console.WriteLine(flangeSpec);
+            List<string> errorMessages = FlangeValidator.Validate(flangeSpec);
 
-            List<Vector2> holeCenterVectors = BoltCircle.GetHoleCenters(flangeSpec);
-
-            foreach (var vector2 in holeCenterVectors)
+            if (errorMessages.Count > 0)
             {
-                Console.WriteLine($"({vector2.X:F3}, {vector2.Y:F3})");
+                Console.WriteLine("Cannot generate drawing. Fix these problems:");
+                foreach(string message in errorMessages)
+                {
+                    Console.WriteLine($"- {message}");
+                }
+                Environment.ExitCode = 1;
+                return;
             }
-
-            Console.WriteLine("Saved: " + FlangeDrawing.Create(flangeSpec, "flange.dxf"));
+            bool saved = FlangeDrawing.Create(flangeSpec, "flange.dxf");
+            Console.WriteLine("Saved: " + saved);
             Console.WriteLine(Path.GetFullPath("flange.dxf"));
+
         }
     }
 }
